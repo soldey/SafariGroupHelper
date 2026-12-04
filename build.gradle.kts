@@ -27,6 +27,12 @@ data class McTarget(
     val minecraft: String,
     /** The range written into fabric.mod.json, so patch releases of the same line are accepted. */
     val dependency: String,
+    /**
+     * Which `src/main/kotlin-<x>` compat layer to compile. A version whose client API did not move
+     * reuses the previous layer instead of a copy: two identical McCompat files in different
+     * folders make Kotlin's incremental build lose the class when switching between them.
+     */
+    val compat: String,
     val fabricApi: String,
     /** The `modern-<x>` MoulConfig artifact. */
     val moulConfig: String,
@@ -40,6 +46,7 @@ val mcTargets = mapOf(
     "26.1" to McTarget(
         minecraft = "26.1.2",
         dependency = "~26.1",
+        compat = "26.1",
         fabricApi = "0.155.2+26.1.2",
         moulConfig = "26.1",
         moulConfigVersion = "4.7.2",
@@ -49,6 +56,7 @@ val mcTargets = mapOf(
     "26.2" to McTarget(
         minecraft = "26.2",
         dependency = "~26.2",
+        compat = "26.2",
         fabricApi = "0.161.0+26.2",
         moulConfig = "26.2",
         moulConfigVersion = "4.7.2",
@@ -59,6 +67,7 @@ val mcTargets = mapOf(
     "26.3" to McTarget(
         minecraft = "26.3",
         dependency = "~26.3",
+        compat = "26.2",
         fabricApi = "0.169.0+26.3",
         moulConfig = "26.3",
         // 4.7.2 was never published for 26.3.
@@ -85,7 +94,7 @@ java {
 
 // Only the compat layer and the access widener differ between versions; everything else is shared.
 sourceSets.main {
-    kotlin.srcDir("src/main/kotlin-$mcTarget")
+    kotlin.srcDir("src/main/kotlin-${target.compat}")
     resources.srcDir("src/main/resources-$mcTarget")
 }
 
