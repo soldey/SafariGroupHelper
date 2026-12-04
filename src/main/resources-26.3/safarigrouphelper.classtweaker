@@ -1,0 +1,15 @@
+classTweaker v1 official
+
+# MoulConfig's render context reaches into GuiGraphicsExtractor to manage the scissor stack and
+# to draw. Those members are private, so without widening them here the settings screen throws
+# IllegalAccessError the moment it is drawn. SkyHanni widens the same set, which is why the
+# crash only shows up on setups that do not have SkyHanni installed.
+#
+# 26.3 moved the render API from com.mojang.blaze3d to com.mojang.renderpearl.api and made
+# innerBlit/innerFill private, so the descriptors here differ from the 26.1/26.2 file.
+accessible class net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack stack Ljava/util/Deque;
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor scissorStack Lnet/minecraft/client/gui/GuiGraphicsExtractor$ScissorStack;
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerBlit (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/textures/GpuTextureView;Lcom/mojang/renderpearl/api/textures/GpuSampler;IIIIFFFFI)V
+accessible method net/minecraft/client/gui/GuiGraphicsExtractor innerFill (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/gui/render/TextureSetup;IIIIILjava/lang/Integer;)V

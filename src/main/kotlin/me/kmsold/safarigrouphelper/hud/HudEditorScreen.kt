@@ -101,7 +101,7 @@ class HudEditorScreen(private val parent: Screen? = null) : Screen(tr("screen.hu
     }
 
     override fun keyPressed(event: net.minecraft.client.input.KeyEvent): Boolean {
-        if (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_R) {
+        if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_R) {
             ConfigManager.config.positions.clear()
             ConfigManager.markDirty()
             return true

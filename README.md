@@ -3,7 +3,7 @@
 A Fabric client mod for Hypixel SkyBlock that tracks the **unique critters** your group catches
 during a single Critter Safari run.
 
-Supports **Minecraft 26.1.x and 26.2**, with a separate jar per version - take the one matching
+Supports **Minecraft 26.1.x, 26.2 and 26.3**, with a separate jar per version - take the one matching
 your game. Needs Fabric Loader 0.19.3+, Fabric API and Fabric Language Kotlin; ModMenu is
 optional.
 
