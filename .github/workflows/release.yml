@@ -111,3 +111,19 @@ jobs:
           game-versions: |
             26.2
           java: 25
+
+      - name: Publish 26.3 to Modrinth
+        if: steps.version.outputs.skip != 'true' && vars.MODRINTH_PROJECT_ID != '' && env.MODRINTH_TOKEN != ''
+        uses: Kira-NT/mc-publish@v3.3.1
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ env.MODRINTH_TOKEN }}
+          files: build/libs/safari-group-helper-${{ steps.version.outputs.version }}+mc26.3.jar
+          name: Safari Group Helper ${{ steps.version.outputs.version }} for 26.3
+          version: ${{ steps.version.outputs.version }}+mc26.3
+          version-type: release
+          changelog-file: /tmp/notes.md
+          loaders: fabric
+          game-versions: |
+            26.3
+          java: 25

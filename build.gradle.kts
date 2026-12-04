@@ -12,7 +12,6 @@ plugins {
 val fabricLoaderVersion: String by project
 val fabricKotlinVersion: String by project
 val javaVersion: String by project
-val moulConfigVersion: String by project
 val hypixelModApiVersion: String by project
 val modVersion: String by project
 val mavenGroup: String by project
@@ -20,17 +19,25 @@ val archivesBaseName: String by project
 
 /**
  * Everything that differs between the Minecraft versions we build for. The sources are shared;
- * only these coordinates change, so adding a version is one line here - as soon as MoulConfig
- * publishes a build for it, which is what gates 26.3 today.
+ * only these coordinates change, so adding a version is one entry here - as soon as MoulConfig
+ * publishes a build for it, which is what gates every new version.
  */
 data class McTarget(
     /** The exact Minecraft build to compile against. */
     val minecraft: String,
     /** The range written into fabric.mod.json, so patch releases of the same line are accepted. */
     val dependency: String,
+    /**
+     * Which `src/main/kotlin-<x>` compat layer to compile. A version whose client API did not move
+     * reuses the previous layer instead of a copy: two identical McCompat files in different
+     * folders make Kotlin's incremental build lose the class when switching between them.
+     */
+    val compat: String,
     val fabricApi: String,
     /** The `modern-<x>` MoulConfig artifact. */
     val moulConfig: String,
+    /** Per target, because MoulConfig only publishes its newest releases for a new version. */
+    val moulConfigVersion: String,
     val modMenu: String,
     val hypixelModApiFabric: String,
 )
@@ -39,18 +46,34 @@ val mcTargets = mapOf(
     "26.1" to McTarget(
         minecraft = "26.1.2",
         dependency = "~26.1",
+        compat = "26.1",
         fabricApi = "0.155.2+26.1.2",
         moulConfig = "26.1",
+        moulConfigVersion = "4.7.2",
         modMenu = "18.0.1",
         hypixelModApiFabric = "1.0.2+build.1+mc26.1",
     ),
     "26.2" to McTarget(
         minecraft = "26.2",
         dependency = "~26.2",
+        compat = "26.2",
         fabricApi = "0.161.0+26.2",
         moulConfig = "26.2",
+        moulConfigVersion = "4.7.2",
         modMenu = "20.0.2",
         // No 26.2 build exists; the 26.1 one is listed for 26.2 as well.
+        hypixelModApiFabric = "1.0.2+build.1+mc26.1",
+    ),
+    "26.3" to McTarget(
+        minecraft = "26.3",
+        dependency = "~26.3",
+        compat = "26.2",
+        fabricApi = "0.169.0+26.3",
+        moulConfig = "26.3",
+        // 4.7.2 was never published for 26.3.
+        moulConfigVersion = "4.8.0",
+        modMenu = "21.0.2",
+        // No 26.3 build exists; the 26.1 one is listed for 26.3 as well.
         hypixelModApiFabric = "1.0.2+build.1+mc26.1",
     ),
 )
@@ -69,9 +92,10 @@ java {
     withSourcesJar()
 }
 
-// Only the compat layer differs between versions; everything else is shared.
+// Only the compat layer and the access widener differ between versions; everything else is shared.
 sourceSets.main {
-    kotlin.srcDir("src/main/kotlin-$mcTarget")
+    kotlin.srcDir("src/main/kotlin-${target.compat}")
+    resources.srcDir("src/main/resources-$mcTarget")
 }
 
 repositories {
@@ -103,7 +127,7 @@ dependencies {
     implementation("net.fabricmc:fabric-language-kotlin:$fabricKotlinVersion")
 
     // The settings GUI, the same library SkyHanni uses.
-    shadowImpl("org.notenoughupdates.moulconfig:modern-${target.moulConfig}:$moulConfigVersion") {
+    shadowImpl("org.notenoughupdates.moulconfig:modern-${target.moulConfig}:${target.moulConfigVersion}") {
         exclude("org.jetbrains.kotlin")
         exclude("org.jetbrains.kotlinx")
     }
@@ -126,7 +150,7 @@ tasks.test {
 loom {
     // MoulConfig needs a few private GuiGraphicsExtractor members; without this the settings
     // screen crashes with IllegalAccessError on any setup that has no other mod widening them.
-    accessWidenerPath.set(file("src/main/resources/safarigrouphelper.classtweaker"))
+    accessWidenerPath.set(file("src/main/resources-$mcTarget/safarigrouphelper.classtweaker"))
 
     runs {
         named("client") {
